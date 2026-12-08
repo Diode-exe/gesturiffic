@@ -51,15 +51,24 @@ class HandTracker:
 
         pyautogui.FAILSAFE = False
 
-    def pinch_index(self, lm):
+    def pinch_index(self, lm, is_already_pinching = False):
         """Detect if index finger is pinching (tip to thumb)"""
-        return self.pinch_distance(lm, 4, 8) < 0.08
-    def pinch_middle(self, lm):
+        if is_already_pinching:
+            return self.pinch_distance(lm, 4, 8) < 0.1 # hysteresis for already pinching
+        else:
+            return self.pinch_distance(lm, 4, 8) < 0.05
+    def pinch_middle(self, lm, is_already_pinching = False):
         """Detect if middle finger is pinching (tip to thumb)"""
-        return self.pinch_distance(lm, 4, 12) < 0.08
-    def pinch_pinky(self, lm):
+        if is_already_pinching:
+            return self.pinch_distance(lm, 4, 12) < 0.1 # hysteresis for already pinching
+        else:
+            return self.pinch_distance(lm, 4, 12) < 0.05
+    def pinch_pinky(self, lm, is_already_pinching = False):
         """Detect if pinky finger is pinching (tip to thumb)"""
-        return self.pinch_distance(lm, 4, 20) < 0.08
+        if is_already_pinching:
+            return self.pinch_distance(lm, 4, 20) < 0.1 # hysteresis for already pinching
+        else:
+            return self.pinch_distance(lm, 4, 20) < 0.05
 
     def normalize(self, v):
         """Normalize a value from hand_min-hand_max to 0-1"""
@@ -135,9 +144,9 @@ class VideoCapture:
                 # ------------------------------------
                 # Gestures
                 # ------------------------------------
-                idx_now = self.tracking.pinch_index(hand_lms)
-                mid_now = self.tracking.pinch_middle(hand_lms)
-                pinky_now = self.tracking.pinch_pinky(hand_lms)
+                idx_now = self.tracking.pinch_index(hand_lms, self.tracking.index_last)
+                mid_now = self.tracking.pinch_middle(hand_lms, self.tracking.middle_last)
+                pinky_now = self.tracking.pinch_pinky(hand_lms, self.tracking.pinky_last)
 
                 if idx_now and not self.tracking.index_last:
                     pyautogui.click()
