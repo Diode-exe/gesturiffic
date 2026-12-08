@@ -54,19 +54,19 @@ class HandTracker:
     def pinch_index(self, lm, is_already_pinching = False):
         """Detect if index finger is pinching (tip to thumb)"""
         if is_already_pinching:
-            return self.pinch_distance(lm, 4, 8) < 0.1 # hysteresis for already pinching
+            return self.pinch_distance(lm, 4, 8) < 0.09 # hysteresis for already pinching
         else:
             return self.pinch_distance(lm, 4, 8) < 0.05
     def pinch_middle(self, lm, is_already_pinching = False):
         """Detect if middle finger is pinching (tip to thumb)"""
         if is_already_pinching:
-            return self.pinch_distance(lm, 4, 12) < 0.1 # hysteresis for already pinching
+            return self.pinch_distance(lm, 4, 12) < 0.09 # hysteresis for already pinching
         else:
             return self.pinch_distance(lm, 4, 12) < 0.05
     def pinch_pinky(self, lm, is_already_pinching = False):
         """Detect if pinky finger is pinching (tip to thumb)"""
         if is_already_pinching:
-            return self.pinch_distance(lm, 4, 20) < 0.1 # hysteresis for already pinching
+            return self.pinch_distance(lm, 4, 20) < 0.09 # hysteresis for already pinching
         else:
             return self.pinch_distance(lm, 4, 20) < 0.05
 
@@ -147,20 +147,26 @@ class VideoCapture:
                 idx_now = self.tracking.pinch_index(hand_lms, self.tracking.index_last)
                 mid_now = self.tracking.pinch_middle(hand_lms, self.tracking.middle_last)
                 pinky_now = self.tracking.pinch_pinky(hand_lms, self.tracking.pinky_last)
+                
+                suppress = False
 
-                if idx_now and not self.tracking.index_last:
+                if idx_now and not self.tracking.index_last and not suppress:
+                    suppress = True
                     pyautogui.click()
                     print("Click")
 
-                if mid_now and not self.tracking.middle_last:
+                if mid_now and not self.tracking.middle_last and not suppress:
+                    suppress = True
                     pyautogui.mouseDown()
                     print("Drag start")
-                elif not mid_now and self.tracking.middle_last:
+                elif not mid_now and self.tracking.middle_last and not suppress:
+                    suppress = True
                     pyautogui.mouseUp()
                     print("Drag end")
 
                 now = time.time()
-                if pinky_now and not self.tracking.pinky_last and now - self.tracking.last_right_click >= self.tracking.right_delay:
+                if pinky_now and not self.tracking.pinky_last and now - self.tracking.last_right_click >= self.tracking.right_delay and not suppress:
+                    suppress = True
                     pyautogui.rightClick()
                     self.tracking.last_right_click = now
                     print("Right click")
