@@ -111,9 +111,9 @@ class VideoCapture:
                 # ------------------------------------
                 # Finger position -> screen position
                 # ------------------------------------
-                # Landmark 8 = Index Tip
-                raw_x = hand_lms[8].x
-                raw_y = hand_lms[8].y
+                # Landmark 0 = base of palm
+                raw_x = hand_lms[0].x
+                raw_y = hand_lms[0].y
 
                 nx = self.tracking.ease(min(max(self.tracking.normalize(raw_x), 0), 1))
                 ny = self.tracking.ease(min(max(self.tracking.normalize(raw_y), 0), 1))
