@@ -65,7 +65,7 @@ class HandTracker:
 
     def ease(self, x):
         """Ease function for smooth cursor movement"""
-        return x * x * x * (x * (x * 6 - 15) + 10)
+        return x * x * x * (x * (x * 6 - 15) + 10)  # i have less than zero idea what is going on here
 
     def pinch_distance(self, landmarks, a, b):
         """Calculate distance between two landmarks"""
