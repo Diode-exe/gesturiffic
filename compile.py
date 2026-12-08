@@ -39,6 +39,7 @@ class Compile:
             "--standalone",
             str(self.main_script)
         ]
+        self.command_no_console = self.command + ["--windows-console-mode=disable"]
         self.archive_args = [
             "tar",
             "-cvJf",
@@ -47,7 +48,7 @@ class Compile:
         ]
 
     def compile(self, test_mode_ref=False, simulate_copy_ref=True,
-                simulate_hand_landmarker_check_ref=True, run_after_compile_ref=False, archive_ref=False):
+                simulate_hand_landmarker_check_ref=True, run_after_compile_ref=False, archive_ref=False, no_console_ref=False):
         """Compile the main.py script using Nuitka.
         If test_mode is True, skip actual compilation and just simulate it.
         Also checks for the presence of the hand_landmarker.task file
@@ -64,7 +65,10 @@ class Compile:
 
             # nuitka compiler
             try:
-                subprocess.run(self.command, check=True)
+                if no_console_ref:
+                    subprocess.run(self.command_no_console, check=True)
+                else:
+                    subprocess.run(self.command, check=True)
             except subprocess.CalledProcessError as e:
                 print(f"{self.prog_name}: {self.error_text_in_red} "
                       f"Compilation failed with error: {e}")
@@ -158,6 +162,8 @@ def _parse_args():
                    help='Run the compiled executable after compilation (only works in real mode)')
     p.add_argument('--archive', action='store_true',
                    help='Create a compressed archive of the dist folder after compilation')
+    p.add_argument('--no-console', action='store_true',
+                   help='Disable console window for the compiled executable (Windows only)')
     return p.parse_args()
 
 if __name__ == "__main__":
@@ -169,8 +175,9 @@ if __name__ == "__main__":
     # same with these
     simulate_copy = not args.no_simulate_copy
     simulate_hand = not args.no_simulate_model_check
+    no_console = args.no_console
     run_after_compile = args.run_after_compile
     archive = args.archive
     compiler.compile(test_mode_ref=test_mode,
                      simulate_copy_ref=simulate_copy, simulate_hand_landmarker_check_ref=simulate_hand,
-                     run_after_compile_ref=run_after_compile, archive_ref=archive)
+                     run_after_compile_ref=run_after_compile, archive_ref=archive, no_console_ref=no_console)
