@@ -105,12 +105,6 @@ class VideoCapture:
                 # Results format changed slightly: it's a list of lists of landmarks
                 hand_lms = results.hand_landmarks[0]
 
-                # Drawing (Requires converting back to old LandmarkList for legacy drawer)
-                # Or just manually draw. For now, let's stick to the raw logic.
-
-                # ------------------------------------
-                # Finger position -> screen position
-                # ------------------------------------
                 # Landmark 0 = base of palm
                 raw_x = hand_lms[0].x
                 raw_y = hand_lms[0].y
