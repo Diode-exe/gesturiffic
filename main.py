@@ -7,6 +7,8 @@ import math
 import time
 import cv2
 import mediapipe as mp
+from mediapipe.tasks.python import vision
+from mediapipe.tasks.python.vision import drawing_utils, drawing_styles
 import pyautogui
 from version import Version
 
@@ -100,6 +102,15 @@ class VideoCapture:
 
             # Process frame
             results = self.tracking.landmarker.detect_for_video(mp_image, timestamp_ms)
+
+            for hand_landmarks in results.hand_landmarks:
+                drawing_utils.draw_landmarks(
+                    image=frame,
+                    landmark_list=hand_landmarks,
+                    connections=vision.HandLandmarksConnections.HAND_CONNECTIONS,
+                    landmark_drawing_spec=drawing_styles.get_default_hand_landmarks_style(),
+                    connection_drawing_spec=drawing_styles.get_default_hand_connections_style(),
+                )
 
             if results.hand_landmarks:
                 # Results format changed slightly: it's a list of lists of landmarks
