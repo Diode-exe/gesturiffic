@@ -20,12 +20,12 @@ class HandTracker:
         self.model_path = model_path
         self.ax, self.ay, self.bx, self.by = 0, 0, 0, 0
         self.prev_x, self.prev_y = 0, 0
-        self.SMOOTH = 0.25
-        self.INDEX_LAST = self.MIDDLE_LAST = self.PINKY_LAST = False
-        self.LAST_RIGHT_CLICK = 0
-        self.RIGHT_DELAY = 0.3
-        self.SCREEN_W, self.SCREEN_H = pyautogui.size()
-        self.CAP_W, self.CAP_H = self.SCREEN_W // 2, self.SCREEN_H // 2
+        self.smooth = 0.25
+        self.index_last = self.middle_last = self.pinky_last = False
+        self.last_right_click = 0
+        self.right_delay = 0.3
+        self.screen_w, self.screen_h = pyautogui.size()
+        self.cap_w, self.cap_h = self.screen_w // 2, self.screen_h // 2
 
         self.base_options = mp.tasks.BaseOptions
         self.hand_landmarker = mp.tasks.vision.HandLandmarker
@@ -78,10 +78,10 @@ class VideoCapture:
     def __init__(self):
         versioner = Version()
         self.tracking = HandTracker()
-        self.VERSION = versioner.version
+        self.version = versioner.version
         self.cap = cv2.VideoCapture(0)
-        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.tracking.CAP_W)
-        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.tracking.CAP_H)
+        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, self.tracking.cap_w)
+        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self.tracking.cap_h)
 
     def video_loop(self):
         while self.cap.isOpened():
@@ -118,11 +118,11 @@ class VideoCapture:
                 nx = self.tracking.ease(min(max(self.tracking.normalize(raw_x), 0), 1))
                 ny = self.tracking.ease(min(max(self.tracking.normalize(raw_y), 0), 1))
 
-                target_x = nx * self.tracking.SCREEN_W
-                target_y = ny * self.tracking.SCREEN_H
+                target_x = nx * self.tracking.screen_w
+                target_y = ny * self.tracking.screen_h
 
-                cur_x = self.tracking.prev_x + (target_x - self.tracking.prev_x) * self.tracking.SMOOTH
-                cur_y = self.tracking.prev_y + (target_y - self.tracking.prev_y) * self.tracking.SMOOTH
+                cur_x = self.tracking.prev_x + (target_x - self.tracking.prev_x) * self.tracking.smooth
+                cur_y = self.tracking.prev_y + (target_y - self.tracking.prev_y) * self.tracking.smooth
 
                 pyautogui.moveTo(cur_x, cur_y)
                 self.tracking.prev_x, self.tracking.prev_y = cur_x, cur_y
@@ -134,26 +134,26 @@ class VideoCapture:
                 mid_now = self.tracking.pinch_middle(hand_lms)
                 pinky_now = self.tracking.pinch_pinky(hand_lms)
 
-                if idx_now and not self.tracking.INDEX_LAST:
+                if idx_now and not self.tracking.index_last:
                     pyautogui.click()
                     print("Click")
 
-                if mid_now and not self.tracking.MIDDLE_LAST:
+                if mid_now and not self.tracking.middle_last:
                     pyautogui.mouseDown()
                     print("Drag start")
-                elif not mid_now and self.tracking.MIDDLE_LAST:
+                elif not mid_now and self.tracking.middle_last:
                     pyautogui.mouseUp()
                     print("Drag end")
 
                 now = time.time()
-                if pinky_now and not self.tracking.PINKY_LAST and now - self.tracking.LAST_RIGHT_CLICK >= self.tracking.RIGHT_DELAY:
+                if pinky_now and not self.tracking.pinky_last and now - self.tracking.last_right_click >= self.tracking.right_delay:
                     pyautogui.rightClick()
                     self.tracking.LAST_RIGHT_CLICK = now
                     print("Right click")
 
-                self.tracking.INDEX_LAST, self.tracking.MIDDLE_LAST, self.tracking.PINKY_LAST = idx_now, mid_now, pinky_now
+                self.tracking.index_last, self.tracking.middle_last, self.tracking.pinky_last = idx_now, mid_now, pinky_now
 
-            cv2.imshow(f"Gesturiffic {self.VERSION}", frame)
+            cv2.imshow(f"Gesturiffic {self.version}", frame)
             if cv2.waitKey(1) & 0xFF == ord('q'):
                 break
 
@@ -164,6 +164,6 @@ class VideoCapture:
 
 if __name__ == "__main__":
     capture = VideoCapture()
-    print(f"Welcome to Gesturiffic {capture.VERSION}!")
+    print(f"Welcome to Gesturiffic {capture.version}!")
     print("Press 'q' to quit.")
     capture.video_loop()
