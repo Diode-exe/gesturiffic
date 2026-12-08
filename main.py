@@ -148,7 +148,7 @@ class VideoCapture:
                 now = time.time()
                 if pinky_now and not self.tracking.pinky_last and now - self.tracking.last_right_click >= self.tracking.right_delay:
                     pyautogui.rightClick()
-                    self.tracking.LAST_RIGHT_CLICK = now
+                    self.tracking.last_right_click = now
                     print("Right click")
 
                 self.tracking.index_last, self.tracking.middle_last, self.tracking.pinky_last = idx_now, mid_now, pinky_now
